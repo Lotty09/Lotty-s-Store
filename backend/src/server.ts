@@ -7,11 +7,16 @@ import { authRoutes } from './routes/auth';
 import { categoryRoutes } from './routes/category';
 import { productRoutes } from './routes/product';
 import { orderRoutes } from './routes/order';
-import { isPaymentEnabled } from './payments';
+import { getPaymentConfigurationError, isPaymentEnabled } from './payments';
 
 const jwtSecret = process.env.JWT_SECRET;
 if (!jwtSecret) {
   throw new Error('JWT_SECRET must be configured before the API starts.');
+}
+
+const paymentConfigurationError = getPaymentConfigurationError();
+if (paymentConfigurationError) {
+  throw new Error(paymentConfigurationError);
 }
 
 const server = Fastify({ logger: true });

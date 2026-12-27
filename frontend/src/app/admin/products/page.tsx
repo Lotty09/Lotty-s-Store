@@ -184,7 +184,7 @@ export default function ProductsPage() {
                       
                       <td className="px-4 py-3 whitespace-nowrap" style={{ width: '96px' }}>
                         {product.images && product.images.length > 0 ? (
-                          <div style={{ width: '64px', height: '64px', borderRadius: '8px', overflow: 'hidden', backgroundColor: '#f3f4f6', border: '1px solid #e5e7eb', flexShrink: 0 }}>
+                          <div style={{ position: 'relative', width: '64px', height: '64px', borderRadius: '8px', overflow: 'hidden', backgroundColor: '#f3f4f6', border: '1px solid #e5e7eb', flexShrink: 0 }}>
                             <Image
                               src={product.images[0].url}
                               alt={product.name}

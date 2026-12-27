@@ -8,6 +8,7 @@ import type { Order, OrderItem } from '@/types/store';
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [fetching, setFetching] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   const fetchOrders = useCallback(async () => {
     try {
@@ -17,8 +18,9 @@ export default function AdminOrdersPage() {
         new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
       );
       setOrders(sortedOrders);
-    } catch {
-      console.error('Failed to load orders');
+    } catch (error) {
+      console.error('Failed to load orders:', error);
+      setLoadError(true);
     } finally {
       setFetching(false);
     }
@@ -60,6 +62,8 @@ export default function AdminOrdersPage() {
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
         {fetching ? (
           <div className="p-8 text-center text-gray-500 animate-pulse">Loading orders...</div>
+        ) : loadError ? (
+          <div role="alert" className="p-8 text-center text-red-700">Unable to load orders. Please try again later.</div>
         ) : orders.length === 0 ? (
           <div className="p-8 text-center text-gray-500">No orders have been placed yet.</div>
         ) : (
@@ -95,7 +99,7 @@ export default function AdminOrdersPage() {
                           <div key={item.id} className="flex items-center gap-3 bg-white p-2 rounded border border-gray-100 shadow-sm">
                             
                             {/* The Image Thumbnail */}
-                            <div className="w-12 h-12 bg-gray-100 rounded overflow-hidden flex-shrink-0 border border-gray-200">
+                            <div className="relative w-12 h-12 bg-gray-100 rounded overflow-hidden flex-shrink-0 border border-gray-200">
                               {item.image ? (
                                 <Image src={item.image} alt="variant" fill sizes="48px" className="object-cover" />
                               ) : (

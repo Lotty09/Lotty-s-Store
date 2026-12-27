@@ -38,7 +38,7 @@ export default function CartPage() {
               <li key={`${item.id}-${item.image || 'no-image'}`} className="p-6 flex flex-col sm:flex-row items-center gap-6">
                 
                 {/* Product Image */}
-                <div className="h-24 w-24 bg-gray-100 rounded-md overflow-hidden flex-shrink-0">
+                <div className="relative h-24 w-24 bg-gray-100 rounded-md overflow-hidden flex-shrink-0">
                   {item.image ? (
                     <Image src={item.image} alt={item.name} fill sizes="96px" className="object-cover" />
                   ) : (

@@ -34,16 +34,20 @@ export default function AdminDashboard() {
   }, []);
 
   const handleStatusChange = async (orderId: number, newStatus: string) => {
+    const previousStatus = orders.find(order => order.id === orderId)?.status;
     try {
-      // Optimistically update UI
-      setOrders(orders.map(order => 
+      setOrders(currentOrders => currentOrders.map(order =>
         order.id === orderId ? { ...order, status: newStatus } : order
       ));
       
-      // FIXED: Switched to api.put to prevent CORS Network Errors
       await api.put(`/orders/${orderId}/status`, { status: newStatus });
     } catch (error) {
       console.error('Failed to update status:', error);
+      if (previousStatus) {
+        setOrders(currentOrders => currentOrders.map(order =>
+          order.id === orderId ? { ...order, status: previousStatus } : order
+        ));
+      }
       alert('Failed to update order status. Please refresh and try again.');
     }
   };

@@ -14,6 +14,7 @@ const pacifico = Pacifico({ weight: '400', subsets: ['latin'] });
 export default function Storefront() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   
   const { cartCount } = useCart(); 
 
@@ -22,8 +23,9 @@ export default function Storefront() {
       try {
         const response = await api.get('/products');
         setProducts(response.data);
-      } catch {
-        console.error('Failed to load products');
+      } catch (error) {
+        console.error('Failed to load products:', error);
+        setLoadError(true);
       } finally {
         setLoading(false);
       }
@@ -69,6 +71,10 @@ export default function Storefront() {
         {loading ? (
           <div className="flex items-center justify-center h-64">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          </div>
+        ) : loadError ? (
+          <div role="alert" className="text-center py-20 bg-white rounded-xl border border-red-200 shadow-sm">
+            <p className="text-red-700 text-lg">Unable to load products. Please try again later.</p>
           </div>
         ) : products.length === 0 ? (
           <div className="text-center py-20 bg-white rounded-xl border border-gray-200 shadow-sm">

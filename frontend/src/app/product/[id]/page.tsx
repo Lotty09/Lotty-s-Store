@@ -14,6 +14,7 @@ export default function ProductDetailsPage() {
   const [product, setProduct] = useState<Product | null>(null);
   const [activeImage, setActiveImage] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -23,8 +24,9 @@ export default function ProductDetailsPage() {
         if (res.data.images && res.data.images.length > 0) {
           setActiveImage(res.data.images[0].url);
         }
-      } catch {
-        console.error('Failed to load product');
+      } catch (error) {
+        console.error('Failed to load product:', error);
+        setLoadError(true);
       } finally {
         setLoading(false);
       }
@@ -33,6 +35,7 @@ export default function ProductDetailsPage() {
   }, [params.id]);
 
   if (loading) return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+  if (loadError) return <div role="alert" className="min-h-screen flex items-center justify-center text-red-500">Unable to load this product. Please try again later.</div>;
   if (!product) return <div className="min-h-screen flex items-center justify-center text-red-500">Product not found</div>;
 
   return (
@@ -44,7 +47,7 @@ export default function ProductDetailsPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
         {/* Image Gallery Section */}
         <div className="space-y-4">
-          <div className="h-96 md:h-[500px] bg-gray-100 rounded-2xl overflow-hidden border border-gray-200">
+          <div className="relative h-96 md:h-[500px] bg-gray-100 rounded-2xl overflow-hidden border border-gray-200">
             {activeImage ? (
               <Image src={activeImage} alt={product.name} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
             ) : (
@@ -59,7 +62,7 @@ export default function ProductDetailsPage() {
                 <button 
                   key={idx} 
                   onClick={() => setActiveImage(img.url)}
-                  className={`h-24 w-24 flex-shrink-0 rounded-lg overflow-hidden border-2 transition-all ${activeImage === img.url ? 'border-blue-600 opacity-100' : 'border-transparent opacity-60 hover:opacity-100'}`}
+                  className={`relative h-24 w-24 flex-shrink-0 rounded-lg overflow-hidden border-2 transition-all ${activeImage === img.url ? 'border-blue-600 opacity-100' : 'border-transparent opacity-60 hover:opacity-100'}`}
                 >
                   <Image src={img.url} alt={`${product.name} thumbnail ${idx + 1}`} fill sizes="96px" className="object-cover" />
                 </button>
